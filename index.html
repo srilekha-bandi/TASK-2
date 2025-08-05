@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real-Time Chat (Frontend Only)</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f4f4; }
+    #chat-box { max-width: 500px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; }
+    #messages { list-style: none; padding: 0; max-height: 300px; overflow-y: auto; }
+    #messages li { padding: 8px; border-bottom: 1px solid #ddd; }
+    #message-form { display: flex; margin-top: 10px; }
+    #message-input { flex: 1; padding: 10px; }
+    button { padding: 10px; }
+  </style>
+</head>
+<body>
+  <div id="chat-box">
+    <h2>Chat Room</h2>
+    <ul id="messages"></ul>
+    <form id="message-form">
+      <input id="message-input" placeholder="Type a message..." />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+  <script>
+    // ✅ Replace with your Firebase config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // ✅ Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const messagesRef = db.ref("messages");
+
+    const form = document.getElementById("message-form");
+    const input = document.getElementById("message-input");
+    const messagesList = document.getElementById("messages");
+
+    // ✅ Send message
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (input.value.trim() !== "") {
+        messagesRef.push({ text: input.value });
+        input.value = "";
+      }
+    });
+
+    // ✅ Receive messages in real-time
+    messagesRef.on("child_added", snapshot => {
+      const msg = snapshot.val();
+      const li = document.createElement("li");
+      li.textContent = msg.text;
+      messagesList.appendChild(li);
+      messagesList.scrollTop = messagesList.scrollHeight;
+    });
+  </script>
+</body>
+</html>
